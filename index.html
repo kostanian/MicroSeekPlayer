@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MicroSeek Video Player</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <div class="header-controls">
+      <div class="header-right">
+        <div class="language-selector">
+          <button class="lang-btn active" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <button class="about-btn" id="aboutBtn" data-i18n="aboutPlayer">О плеере</button>
+        <button class="dictionary-toggle" id="dictionaryToggle">
+          <span data-i18n="dictionaryToggle">📖 Словарь и заметки</span>
+        </button>
+      </div>
+    </div>
+
+    <h1>🎬 <span data-i18n="title">MicroSeek Player</span></h1>
+    <p class="tagline" data-i18n="tagline">Плеер для удобного изучения иностранных языков по фильмам с коротким шагом
+      перемотки и лёгким управлением</p>
+
+    <div class="main-layout">
+      <div class="content-area" id="contentArea">
+        <div class="upload-area pulse" id="uploadArea">
+          <div class="upload-icon">📁</div>
+          <div class="upload-text" data-i18n="uploadText">Перетащите видео сюда</div>
+          <div class="upload-subtext" data-i18n="uploadSubtext">или нажмите для выбора файла</div>
+          <input type="file" id="videoFile" accept="video/*,audio/*">
+        </div>
+
+        <div class="video-container" id="videoContainer">
+          <video id="player"></video>
+
+          <div class="controls" id="controls">
+            <div class="progress-container" id="progressContainer">
+              <div class="progress-bar" id="progressBar">
+                <div class="progress-handle"></div>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <button class="btn play-pause" id="playPauseBtn">▶️</button>
+
+              <div class="volume-container">
+                <button class="btn" id="muteBtn">🔊</button>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100">
+              </div>
+
+              <div class="time" id="timeDisplay">0:00 / 0:00</div>
+
+              <div class="spacer"></div>
+
+              <select class="speed-select" id="seekStepSelect" data-i18n-title="seekStepTitle" title="Шаг перемотки">
+                <option value="1">⏭️ 1с</option>
+                <option value="2" selected>⏭️ 2с</option>
+                <option value="3">⏭️ 3с</option>
+                <option value="4">⏭️ 4с</option>
+                <option value="5">⏭️ 5с</option>
+              </select>
+
+              <select class="speed-select" id="speedSelect" data-i18n-title="speedTitle"
+                title="Скорость воспроизведения">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+
+              <button class="btn fullscreen-btn" id="fullscreenBtn">⛶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel" id="infoPanel">
+          <strong data-i18n="hotkeysTitle">Горячие клавиши:</strong>
+          <div class="hotkeys">
+            <div class="hotkey"><kbd>Space</kbd> <span data-i18n="hotkeySpace">Пауза/Воспроизведение</span></div>
+            <div class="hotkey"><kbd>←</kbd> <kbd>→</kbd> <span data-i18n="hotkeyArrows">Перемотка (выбранный
+                шаг)</span></div>
+            <div class="hotkey"><kbd>1</kbd>-<kbd>5</kbd> <span data-i18n="hotkeyNumbers">Перемотка назад на N
+                секунд</span></div>
+            <div class="hotkey"><kbd>M</kbd> <span data-i18n="hotkeyM">Звук вкл/выкл</span></div>
+            <div class="hotkey"><kbd>F</kbd> <span data-i18n="hotkeyF">Полный экран</span></div>
+            <div class="hotkey"><kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="hotkeyVolume">Громкость</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dictionary Sidebar -->
+      <div class="dictionary-sidebar" id="dictionarySidebar">
+        <div class="resize-handle" id="resizeHandle"></div>
+        <div class="dictionary-header">
+          <span data-i18n="dictionaryTitle">Незнакомые слова и заметки</span>
+          <button class="dictionary-close" id="dictionaryClose">×</button>
+        </div>
+        <div class="dictionary-content">
+          <textarea class="dictionary-textarea" id="dictionaryText" data-i18n-placeholder="dictionaryPlaceholder"
+            placeholder="Вводите незнакомые слова здесь...&#10;Каждое слово с новой строки или через запятую"></textarea>
+          <div class="word-count" id="wordCount">0 <span data-i18n="wordsCount">слов</span></div>
+          <div class="dictionary-actions">
+            <button class="dict-btn primary" id="copyAllBtn" data-i18n="copyAll">📋 Копировать все</button>
+            <button class="dict-btn secondary" id="saveBtn" data-i18n="saveToFile">💾 Сохранить</button>
+            <button class="dict-btn secondary" id="loadBtn" data-i18n="loadFromFile">📂 Загрузить</button>
+            <button class="dict-btn danger" id="clearBtn" data-i18n="clearAll">🗑️ Очистить</button>
+          </div>
+          <input type="file" id="dictionaryFileInput" accept=".txt" style="display: none;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal" id="aboutModal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">×</button>
+      <h2 data-i18n="aboutTitle">О плеере</h2>
+
+      <div class="feature-highlight">
+        <p data-i18n="aboutPurpose">
+          <strong>Назначение:</strong> MicroSeek Player создан специально для изучения иностранных языков по видео.
+          Плеер решает главную проблему при изучении языков — невозможность быстро перемотать на только что пропущенное
+          слово или фразу.
+        </p>
+      </div>
+
+      <h3 data-i18n="aboutProblemTitle">Проблема</h3>
+      <p data-i18n="aboutProblem">
+        При изучении иностранного языка по видео слова и фразы часто сложно уловить с первого раза. В большинстве
+        современных плееров (как офлайн, так и онлайн-платформах) минимальный шаг перемотки составляет 5-10 секунд. Это
+        крайне неудобно, когда нужно вернуться на 1-2 секунды назад, чтобы переслушать одно слово или короткую фразу —
+        приходится ждать несколько секунд, пока видео дойдёт до нужного момента.
+      </p>
+
+      <h3 data-i18n="aboutSolutionTitle">Решение</h3>
+      <p data-i18n="aboutSolution">
+        MicroSeek Player предлагает точную перемотку с шагом от 1 до 5 секунд, что позволяет мгновенно вернуться к
+        пропущенному слову. Простые горячие клавиши делают управление интуитивным и быстрым — не нужно отвлекаться от
+        изучения на поиск нужной кнопки.
+      </p>
+
+      <h3 data-i18n="featuresTitle">Основные возможности</h3>
+      <ul>
+        <li data-i18n="feature1"><strong>Микроперемотка:</strong> Шаг перемотки от 1 до 5 секунд (настраивается)</li>
+        <li data-i18n="feature2"><strong>Горячие клавиши:</strong> Быстрое управление без мыши (1-5 для перемотки назад,
+          стрелки, пробел для паузы)</li>
+        <li data-i18n="feature3"><strong>Визуальный индикатор:</strong> Показывает, на сколько секунд выполнена
+          перемотка</li>
+        <li data-i18n="feature4"><strong>Контроль скорости:</strong> Регулировка скорости воспроизведения от 0.5x до 2x
+        </li>
+        <li data-i18n="feature5"><strong>Drag & Drop:</strong> Просто перетащите видео в окно браузера</li>
+        <li data-i18n="feature6"><strong>Словарь и заметки:</strong> Встроенный словарь для записи незнакомых слов и
+          важных заметок во время просмотра</li>
+        <li data-i18n="feature7"><strong>Офлайн работа:</strong> Плеер работает полностью локально, без интернета</li>
+      </ul>
+
+      <h3 data-i18n="instructionsTitle">Инструкция по использованию</h3>
+
+      <p><strong data-i18n="step1Title">1. Загрузка видео:</strong></p>
+      <ul>
+        <li data-i18n="step1a">Перетащите видеофайл в окно браузера (Drag & Drop)</li>
+        <li data-i18n="step1b">Или нажмите на область загрузки и выберите файл</li>
+      </ul>
+
+      <p><strong data-i18n="step2Title">2. Настройка шага перемотки:</strong></p>
+      <ul>
+        <li data-i18n="step2a">В панели управления выберите нужный шаг (1-5 секунд)</li>
+        <li data-i18n="step2b">Этот шаг будет использоваться при нажатии стрелок ← и →</li>
+      </ul>
+
+      <p><strong data-i18n="step3Title">3. Управление горячими клавишами:</strong></p>
+      <ul>
+        <li data-i18n="key1"><kbd>Space</kbd> — Пауза/Воспроизведение</li>
+        <li data-i18n="key2"><kbd>←</kbd> <kbd>→</kbd> — Перемотка назад/вперёд (выбранный шаг)</li>
+        <li data-i18n="key3"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> — Перемотка назад на 1-5
+          секунд</li>
+        <li data-i18n="key4"><kbd>↑</kbd> <kbd>↓</kbd> — Увеличить/уменьшить громкость</li>
+        <li data-i18n="key5"><kbd>M</kbd> — Выключить/включить звук</li>
+        <li data-i18n="key6"><kbd>F</kbd> — Полноэкранный режим</li>
+      </ul>
+
+      <p><strong data-i18n="formatsTitle">Поддерживаемые форматы:</strong></p>
+      <ul>
+        <li data-i18n="format1">Видео: MP4, WebM, OGG, MKV (зависит от браузера)</li>
+        <li data-i18n="format2">Аудио: MP3, WAV, OGG в видеофайлах</li>
+      </ul>
+
+      <p><strong data-i18n="tipsTitle">Советы:</strong></p>
+      <ul>
+        <li data-i18n="tip1">Для изучения языков рекомендуется использовать шаг 1-2 секунды</li>
+        <li data-i18n="tip2">Используйте клавиши 1-5 для быстрой перемотки на конкретное количество секунд</li>
+        <li data-i18n="tip3">Замедлите скорость воспроизведения (0.75x или 0.5x) для лучшего понимания</li>
+        <li data-i18n="tip4">Плеер работает полностью офлайн — ваши видео не загружаются в интернет</li>
+      </ul>
+
+      <h3 data-i18n="contactTitle">Контакты</h3>
+      <p data-i18n="contactText">
+        Для отзывов, предложений и пожеланий связаться можно по электронной почте:
+      </p>
+      <p class="contact-email">
+        <a href="mailto:kostanian.ag@gmail.com">kostanian.ag@gmail.com</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p data-i18n="contactText">
+        Для отзывов, предложений и пожеланий связаться можно по электронной почте:
+      </p>
+      <p class="footer-email">
+        <a href="mailto:kostanian.ag@gmail.com">kostanian.ag@gmail.com</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="player.js"></script>
+</body>
+
+</html>
